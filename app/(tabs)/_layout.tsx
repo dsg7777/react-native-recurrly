@@ -1,7 +1,8 @@
 import { tabs } from "@/constants/data";
 import { colors, components } from "@/constants/theme";
+import { useAuth } from "@clerk/expo";
 import clsx from "clsx";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Image, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,6 +11,7 @@ const tabBar = components.tabBar;
 const TabLayout = () => {
 
     const insets = useSafeAreaInsets();
+    const { isLoaded, isSignedIn } = useAuth();
 
     const TabIcon = ({focused, icon}: TabIconProps) => {
         return(
@@ -20,7 +22,11 @@ const TabLayout = () => {
             </View>
         );
 
-    };  
+    };
+
+    // Wait for Clerk to restore any cached session, then keep signed-out users on the auth screens.
+    if (!isLoaded) return null;
+    if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
 
     return(
     <Tabs screenOptions={{ headerShown: false,
