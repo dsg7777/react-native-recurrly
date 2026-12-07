@@ -109,19 +109,37 @@ export const AuthDivider = () => (
  * Browser-based Google sign-in. Works in Expo Go, dev builds and web.
  * Clerk transfers between sign-in and sign-up automatically, so this button serves both screens.
  */
-export const GoogleSignInButton = ({ onError }: { onError: (message: string) => void }) => {
+export const GoogleSignInButton = ({ onError }: { onError: (message: string | null) => void }) => {
   const { startSSOFlow } = useSSO();
   const [loading, setLoading] = useState(false);
 
   const handlePress = async () => {
+    onError(null);
     setLoading(true);
     try {
-      const { createdSessionId, setActive } = await startSSOFlow({ strategy: "oauth_google" });
+      const { createdSessionId, setActive, authSessionResult, signIn, signUp } = await startSSOFlow({
+        strategy: "oauth_google",
+      });
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
         router.replace("/");
+        return;
       }
-      // No session and no throw means the user closed the browser: nothing to show.
+
+      // The user closed the browser: nothing to show.
+      if (authSessionResult?.type === "cancel" || authSessionResult?.type === "dismiss") return;
+
+      // Signed in with Google but Clerk needs another step (e.g. second factor, missing sign-up fields)
+      // that this app doesn't handle yet, or Clerk wasn't ready / the browser couldn't open.
+      const needsMoreSteps =
+        signIn?.status === "needs_second_factor" ||
+        signIn?.status === "needs_client_trust" ||
+        signUp?.status === "missing_requirements";
+      onError(
+        needsMoreSteps
+          ? "This account needs a verification step this app doesn't support yet."
+          : "Google sign-in couldn't be completed. Please try again."
+      );
     } catch (err) {
       const message = err instanceof Error ? err.message : "Google sign-in failed. Please try again.";
       onError(message);
