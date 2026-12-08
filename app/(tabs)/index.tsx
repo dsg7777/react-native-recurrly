@@ -6,6 +6,7 @@ import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import "@/global.css";
 import { formatCurrency } from "@/lib/utils";
+import { posthog } from "@/lib/posthog";
 import dayjs from "dayjs";
 import { styled } from "nativewind";
 import { useState } from "react";
@@ -65,9 +66,15 @@ export default function App() {
           <SubscriptionCard 
             {...item}
             expanded={expandedSubscriptionId === item.id}
-            onPress={() => 
-              setExpandedSubscriptionId((currentId) => (currentId === item.id ? null : item.id))
-            }
+            onPress={() => {
+              posthog?.capture("subscription_card_toggled", {
+                subscription_id: item.id,
+                subscription_name: item.name,
+                billing: item.billing,
+                action: expandedSubscriptionId === item.id ? "collapsed" : "expanded",
+              });
+              setExpandedSubscriptionId((currentId) => (currentId === item.id ? null : item.id));
+            }}
           />
           )}
 

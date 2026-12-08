@@ -18,6 +18,7 @@ import {
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "@/constants/theme";
+import { posthog } from "@/lib/posthog";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -122,6 +123,9 @@ export const GoogleSignInButton = ({ onError }: { onError: (message: string | nu
       });
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
+        posthog?.capture(signUp?.status === "complete" ? "user_signed_up" : "user_signed_in", {
+          method: "google",
+        });
         router.replace("/");
         return;
       }

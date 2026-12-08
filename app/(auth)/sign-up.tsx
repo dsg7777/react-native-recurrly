@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { AuthButton, AuthDivider, AuthField, AuthScreen, GoogleSignInButton } from "@/components/AuthForm";
 import { navigateAfterAuth } from "@/lib/auth";
+import { posthog } from "@/lib/posthog";
 
 // Matches the instance's password policy (Clerk Dashboard → User & authentication → Password).
 const MIN_PASSWORD_LENGTH = 15;
@@ -28,6 +29,7 @@ const SignUp = () => {
     if (error) return; // Field and global errors render from `errors`.
 
     if (signUp.status === "complete") {
+      posthog?.capture("user_signed_up", { method: "password" });
       await signUp.finalize({ navigate: navigateAfterAuth });
       return;
     }
@@ -38,6 +40,7 @@ const SignUp = () => {
     const { error } = await signUp.verifications.verifyEmailCode({ code: code.trim() });
     if (error) return;
     if (signUp.status === "complete") {
+      posthog?.capture("user_signed_up", { method: "password" });
       await signUp.finalize({ navigate: navigateAfterAuth });
     }
   };
