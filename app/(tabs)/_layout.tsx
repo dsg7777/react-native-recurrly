@@ -1,5 +1,6 @@
 import { tabs } from "@/constants/data";
 import { colors, components } from "@/constants/theme";
+import { SubscriptionsProvider } from "@/lib/subscriptions-context";
 import { useAuth } from "@clerk/expo";
 import clsx from "clsx";
 import { Redirect, Tabs } from "expo-router";
@@ -29,6 +30,7 @@ const TabLayout = () => {
     if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
 
     return(
+    <SubscriptionsProvider>
     <Tabs screenOptions={{ headerShown: false,
         tabBarShowLabel: false,
         tabBarStyle: {
@@ -65,6 +67,7 @@ const TabLayout = () => {
     <Tabs.Screen name="subscriptions/[id]" options={{ href: null }} />
 
     </Tabs>
+    </SubscriptionsProvider>
     )
 }
 

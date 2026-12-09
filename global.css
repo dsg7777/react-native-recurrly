@@ -234,6 +234,22 @@
         @apply py-4 text-sm font-sans-medium text-black/60;
     }
 
+    .subs-title {
+        @apply mb-4 text-3xl font-sans-bold text-primary;
+    }
+
+    .subs-search {
+        @apply mb-5 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4;
+    }
+
+    .subs-search-input {
+        @apply flex-1 py-3.5 text-base font-sans-medium text-primary;
+    }
+
+    .subs-search-clear {
+        @apply text-sm font-sans-semibold text-accent;
+    }
+
     .auth-safe-area {
         @apply flex-1 bg-background;
     }
