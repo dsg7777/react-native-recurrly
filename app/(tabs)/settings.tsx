@@ -4,6 +4,8 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
+import { posthog } from "@/lib/posthog";
+
 const SafeAreaView = styled(RNSafeAreaView);
 
 const Settings = () => {
@@ -19,7 +21,11 @@ const Settings = () => {
         <Text className="auth-footer-text">{user?.primaryEmailAddress?.emailAddress}</Text>
       </View>
 
-      <Pressable className="auth-button-secondary mt-8" onPress={() => signOut()} accessibilityRole="button">
+      <Pressable className="auth-button-secondary mt-8" onPress={() => {
+        posthog?.capture("user_signed_out");
+        posthog?.logger.info("sign_out_requested");
+        signOut();
+      }} accessibilityRole="button">
         <Text className="auth-button-secondary-text">Sign out</Text>
       </Pressable>
     </SafeAreaView>

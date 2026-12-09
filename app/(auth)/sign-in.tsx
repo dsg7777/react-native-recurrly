@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { AuthButton, AuthDivider, AuthField, AuthScreen, GoogleSignInButton } from "@/components/AuthForm";
 import { navigateAfterAuth } from "@/lib/auth";
+import { posthog } from "@/lib/posthog";
 
 const SignIn = () => {
   const { signIn, errors, fetchStatus } = useSignIn();
@@ -21,9 +22,14 @@ const SignIn = () => {
   const handleSignIn = async () => {
     setSsoError(null);
     const { error } = await signIn.password({ emailAddress: emailAddress.trim(), password });
-    if (error) return; // Field and global errors render from `errors`.
+    if (error) {
+      posthog?.logger.warn("sign_in_failed", { method: "password" });
+      return; // Field and global errors render from `errors`.
+    }
 
     if (signIn.status === "complete") {
+      posthog?.capture("user_signed_in", { method: "password" });
+      posthog?.logger.info("sign_in_succeeded", { method: "password" });
       await signIn.finalize({ navigate: navigateAfterAuth });
       return;
     }
@@ -45,6 +51,7 @@ const SignIn = () => {
     const { error } = await signIn.mfa.verifyEmailCode({ code: code.trim() });
     if (error) return;
     if (signIn.status === "complete") {
+      posthog?.capture("user_signed_in", { method: "email_code" });
       await signIn.finalize({ navigate: navigateAfterAuth });
     }
   };
